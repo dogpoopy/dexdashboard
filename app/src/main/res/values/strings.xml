@@ -13,4 +13,35 @@
     <string name="error_permission">Blocked by system permissions.</string>
     <string name="error_unavailable">Unavailable on this device.</string>
     <string name="error_no_display">Start/Connect to Display to use this feature.</string>
+
+    <!-- Shizuku dialog -->
+    <string name="shizuku_dialog_title">Dex Touchpad needs Shizuku</string>
+    <string name="shizuku_dialog_message">One UI keeps the touchpad hidden, so DeX Dashboard needs a helper app to turn it on. Shizuku is a free app built for this.\n\nYou only need to set this up once. After a restart, open Shizuku, start it again, then come back here.</string>
+    <string name="shizuku_dialog_not_now">Not now</string>
+    <string name="shizuku_action_install">Get Shizuku</string>
+    <string name="shizuku_action_open">Open Shizuku</string>
+    <string name="shizuku_action_grant">Allow in Shizuku</string>
+    <string name="shizuku_toast_missing">Could not open Shizuku.</string>
+    <string name="shizuku_permission_denied">DeX Dashboard did not get Shizuku\'s permission, so the touchpad cannot open. Tap Allow in Shizuku to try again.</string>
+
+    <!-- Dex Touchpad -->
+    <string name="touchpad_title">Dex Touchpad</string>
+    <string name="touchpad_status_heading">Shizuku</string>
+    <string name="touchpad_status_not_installed">Shizuku is not installed. DeX Dashboard needs it to turn the touchpad on.</string>
+    <string name="touchpad_status_not_running">Shizuku is not running. Open Shizuku and start it.</string>
+    <string name="touchpad_status_no_permission">Shizuku is running. Allow DeX Dashboard in it.</string>
+    <string name="touchpad_status_ready">Ready. Tap Start touchpad.</string>
+    <string name="touchpad_status_working">Working…</string>
+    <string name="touchpad_instructions">Use this phone as the touchpad for your DeX screen.\n\n1. Install Shizuku and start it once. Shizuku shows you how — it uses wireless debugging.\n2. Allow DeX Dashboard when Shizuku asks.\n3. Come back here and tap Start touchpad.\n\nAfter a restart, start Shizuku again, then tap Start touchpad. The touchpad is experimental and may not work on every phone.</string>
+    <string name="touchpad_start">Start touchpad</string>
+    <string name="touchpad_dev_options">Open Developer options</string>
+    <string name="touchpad_log_heading">Session log</string>
+    <string name="touchpad_copy_log">Copy log</string>
+    <string name="touchpad_copied">Log copied to clipboard</string>
+    <string name="touchpad_started">Touchpad opened</string>
+    <string name="touchpad_error_no_activity">This phone does not have the touchpad.</string>
+    <string name="touchpad_error_service">Shizuku did not start in time. Try again.</string>
+    <string name="touchpad_assistant_back">Your assistant is back.</string>
+    <string name="touchpad_assistant_stuck">Your assistant is still not back. Tap Start touchpad once more to put it back.</string>
+    <string name="touchpad_took_too_long">Shizuku is taking too long. Tap Start touchpad to try again.</string>
 </resources>

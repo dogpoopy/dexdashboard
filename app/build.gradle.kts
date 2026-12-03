@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace = "com.dexdashboard"
-    compileSdk = 35
+    compileSdk = 36
 
     signingConfigs {
         create("release") {
@@ -18,14 +18,15 @@ android {
 
     defaultConfig {
         applicationId = "com.dexdashboard"
-        minSdk = 29
-        targetSdk = 35
+        minSdk = 30
+        targetSdk = 36
         versionCode = 2
         versionName = "1.1.0"
     }
 
     buildFeatures {
         viewBinding = true
+        aidl = true
     }
 
     buildTypes {
@@ -59,4 +60,10 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.constraintlayout:constraintlayout:2.1.4")
+
+    // Shizuku runs the hidden DeX touchpad activity with shell permissions
+    implementation("dev.rikka.shizuku:api:13.1.5")
+    implementation("dev.rikka.shizuku:provider:13.1.5")
+    // The assistant fallback reflects into SearchManager#launchAssist, hidden since Android 9
+    implementation("org.lsposed.hiddenapibypass:hiddenapibypass:6.1")
 }

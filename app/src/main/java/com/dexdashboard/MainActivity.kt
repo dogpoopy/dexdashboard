@@ -26,6 +26,8 @@ import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.dexdashboard.databinding.ActivityMainBinding
+import com.dexdashboard.shizuku.ShizukuGate
+import com.dexdashboard.shizuku.ShizukuShell
 import com.google.android.material.shape.MaterialShapeDrawable
 import com.google.android.material.shape.ShapeAppearanceModel
 
@@ -48,6 +50,7 @@ class MainActivity : AppCompatActivity() {
     sealed class ActionType {
         data class DirectLaunch(val className: String) : ActionType()
         object GestureDialog : ActionType()
+        object OpenTouchpad : ActionType()
     }
 
     data class SettingEntry(
@@ -94,6 +97,11 @@ class MainActivity : AppCompatActivity() {
         setupList()
     }
 
+    override fun onDestroy() {
+        ShizukuShell.releasePermissionCallback(this)
+        super.onDestroy()
+    }
+
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     private fun buildFlatList(sections: List<SettingsSection>): List<DashboardItem> =
@@ -127,6 +135,9 @@ class MainActivity : AppCompatActivity() {
             SettingsSection("Accessibility", listOf(
                 SettingEntry("Display style", null, ActionType.DirectLaunch(DeXActivity.TALKBACK_STYLE)),
                 SettingEntry("Display position", null, ActionType.DirectLaunch(DeXActivity.TALKBACK_POSITION))
+            )),
+            SettingsSection("Experimental", listOf(
+                SettingEntry("Dex Touchpad", "Turn your phone into a touchpad", ActionType.OpenTouchpad, requiresDisplay = false)
             ))
         )
 
@@ -140,6 +151,7 @@ class MainActivity : AppCompatActivity() {
                 when (val a = entry.actionType) {
                     is ActionType.DirectLaunch -> safeLaunchActivity(a.className)
                     is ActionType.GestureDialog -> showGestureDialog()
+                    is ActionType.OpenTouchpad -> openTouchpad()
                 }
             }
         }
@@ -148,6 +160,14 @@ class MainActivity : AppCompatActivity() {
     private fun isExternalDisplayConnected(): Boolean {
         val dm = getSystemService(DISPLAY_SERVICE) as DisplayManager
         return dm.displays.any { it.displayId != Display.DEFAULT_DISPLAY }
+    }
+
+    private fun openTouchpad() {
+        ShizukuGate.showDialog(this, onReady = { startTouchpadScreen() })
+    }
+
+    private fun startTouchpadScreen() {
+        startActivity(Intent(this@MainActivity, TouchpadActivity::class.java))
     }
 
     private fun showGestureDialog() {
