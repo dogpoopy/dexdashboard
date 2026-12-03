@@ -44,7 +44,8 @@ class TouchpadActivity : AppCompatActivity() {
         /** The hidden screen the touchpad lives in; the repair after a crash needs it too. */
         const val TOUCHPAD_COMPONENT =
             "com.android.systemui/com.android.systemui.dextouchpad.activity.TouchpadActivity"
-        private const val ASSIST_SETTLE_MS = 1000L
+        private const val TOUCHPAD_WAIT_MS = 4000L
+        private const val POLL_INTERVAL_MS = 150L
         private const val SERVICE_WAIT_MS = 20000L
 
         /** Every shell command has its own 15 second limit; this is the backstop over all of them. */
@@ -195,7 +196,7 @@ class TouchpadActivity : AppCompatActivity() {
 
         if (!AssistantStorage.isPending(this)) {
             val current = AssistantStorage.storedAssistant()
-            val previous = current.takeUnless { it == target }
+            val previous = current.takeUnless { AssistantStorage.isTouchpad(it, target) }
             if (!AssistantStorage.save(this, previous)) {
                 throw IOException("Could not save your assistant, so the touchpad was not opened")
             }
@@ -209,18 +210,16 @@ class TouchpadActivity : AppCompatActivity() {
 
         try {
             AssistantStorage.setAssistant(target)
-            if (AssistantStorage.storedAssistant() != target) {
+            if (!AssistantStorage.isTouchpad(AssistantStorage.storedAssistant(), target)) {
                 throw IOException("The system did not switch its assistant")
             }
             triggerAssist()
-            SystemClock.sleep(ASSIST_SETTLE_MS)
-            if (!isTouchpadRunning()) {
+            if (!awaitTouchpad()) {
                 log("Not open yet. Trying once more…")
                 triggerAssist()
-                SystemClock.sleep(ASSIST_SETTLE_MS)
-            }
-            if (!isTouchpadRunning()) {
-                throw IOException("The system did not open the touchpad")
+                if (!awaitTouchpad()) {
+                    throw IOException("The system did not open the touchpad")
+                }
             }
             log("Touchpad opened.")
         } finally {
@@ -238,10 +237,25 @@ class TouchpadActivity : AppCompatActivity() {
         }
     }
 
-    /** True when the touchpad is the screen in front. */
+    /**
+     * Waits for the touchpad to reach the front. Polls instead of sleeping a fixed second, and
+     * gives each run its own budget, so a fast open is noticed at once and a slow one still wins.
+     */
+    private fun awaitTouchpad(): Boolean {
+        val deadline = SystemClock.elapsedRealtime() + TOUCHPAD_WAIT_MS
+        while (SystemClock.elapsedRealtime() < deadline) {
+            if (isTouchpadRunning()) return true
+            SystemClock.sleep(POLL_INTERVAL_MS)
+        }
+        return isTouchpadRunning()
+    }
+
+    /**
+     * True when the touchpad is the screen in front. Asks for the focused window, not for any
+     * window: a closed touchpad still leaves stale window entries and a task snapshot behind.
+     */
     private fun isTouchpadRunning(): Boolean =
-        execTrimmed("dumpsys activity activities | grep -i resumedactivity | grep -i dextouchpad")
-            .contains("TouchpadActivity")
+        execTrimmed("dumpsys window | grep -m1 mCurrentFocus").contains("dextouchpad")
 
     private fun triggerAssist() {
         val searchManager = getSystemService(Context.SEARCH_SERVICE) as SearchManager
@@ -294,7 +308,9 @@ class TouchpadActivity : AppCompatActivity() {
 
     private fun copyLog() {
         val clipboard = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
-        clipboard.setPrimaryClip(ClipData.newPlainText(getString(R.string.touchpad_title), logText))
+        clipboard.setPrimaryClip(
+            ClipData.newPlainText(getString(R.string.touchpad_title), logText.toString())
+        )
         Toast.makeText(this, getString(R.string.touchpad_copied), Toast.LENGTH_SHORT).show()
     }
 

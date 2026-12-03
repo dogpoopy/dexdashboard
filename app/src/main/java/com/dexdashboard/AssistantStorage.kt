@@ -1,6 +1,7 @@
 package com.dexdashboard
 
 import android.annotation.SuppressLint
+import android.content.ComponentName
 import android.content.Context
 import android.content.SharedPreferences
 import com.dexdashboard.shizuku.ShizukuShell
@@ -51,7 +52,7 @@ object AssistantStorage {
         } catch (e: Exception) {
             return false // Could not even read it, so the saved value stays where it is.
         }
-        if (current != null && current != touchpad) {
+        if (current != null && !sameComponent(current, touchpad)) {
             // Somebody picked another assistant after us. That choice wins; ours is out of date.
             forget(context)
             return true
@@ -61,7 +62,8 @@ object AssistantStorage {
         repeat(2) {
             runCatching { setAssistant(wanted) }
             val took = try {
-                storedAssistant() == wanted
+                val now = storedAssistant()
+                if (wanted == null) now == null else now != null && sameComponent(now, wanted)
             } catch (e: Exception) {
                 false
             }
@@ -72,6 +74,20 @@ object AssistantStorage {
         }
         return false
     }
+
+    /**
+     * Compares assistant components the way the system does, not as strings: the same component
+     * is written either long (`pkg/pkg.Class`) or short (`pkg/.Class`) depending on who wrote it.
+     */
+    private fun sameComponent(a: String, b: String): Boolean {
+        val left = ComponentName.unflattenFromString(a) ?: return a == b
+        val right = ComponentName.unflattenFromString(b) ?: return a == b
+        return left == right
+    }
+
+    /** True when the app is asking whether the value it holds is the touchpad itself. */
+    fun isTouchpad(assistant: String?, touchpad: String): Boolean =
+        assistant != null && sameComponent(assistant, touchpad)
 
     @SuppressLint("ApplySharedPref") // Forget only after the phone confirmed the restore.
     fun forget(context: Context) {
@@ -111,8 +127,12 @@ object AssistantStorage {
         val command = if (assistant == null) {
             "settings delete secure assistant"
         } else {
-            "settings put secure assistant $assistant"
+            "settings put secure assistant ${shellQuote(assistant)}"
         }
         ShizukuShell.execText(command)
     }
+
+    /** Wraps a value in single quotes so the shell passes it through unchanged. */
+    private fun shellQuote(value: String): String =
+        "'" + value.replace("'", "'\\''") + "'"
 }
